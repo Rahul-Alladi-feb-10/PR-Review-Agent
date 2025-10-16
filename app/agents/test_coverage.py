@@ -4,14 +4,15 @@ from dotenv import load_dotenv
 from langchain.schema import HumanMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from app.agents.state import TestCoverageAgentState, CodeReviewAgentState
-
+import streamlit as st
 load_dotenv()
 
 # --------------------------
 # Initialize Google GenAI client via LangChain
 # --------------------------
 llm = ChatGoogleGenerativeAI(
-    api_key=os.getenv("GOOGLE_API_KEY"),
+    # api_key=os.getenv("GOOGLE_API_KEY"),
+    api_key=st.get("GOOGLE_API_KEY"),
     model="gemini-2.0-flash",
     temperature=0,
     convert_system_message_to_human=True

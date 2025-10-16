@@ -1,0 +1,78 @@
+# 🛠️ Automated PR Review Agent (LangChain + LangGraph)
+
+This project implements a fully automated Pull Request (PR) review system using a multi-agent architecture orchestrated by **LangGraph**. It combines static code analysis with the power of **Google Gemini (GenAI)** to identify code quality issues, check test coverage, and generate comprehensive PR summaries.
+
+The entire workflow is managed by a structured state and presented via a simple **Streamlit** web interface.
+
+-----
+
+## ✨ Features
+
+  * **GitHub Integration:** Fetches files and diffs from any public or private GitHub Pull Request.
+  * **Dual-Layer Review:** Combines fast, rule-based **static checks** (`eval`, `print`, `TODO`) with deep **LLM analysis** for bugs, security, style, and performance issues.
+  * **Test Coverage:** Detects missing tests for new code and can automatically generate **pytest stubs**.
+  * **Automated Summarization:** Produces a clear, natural language summary of the entire PR, including changes and findings.
+  * **Modular Architecture:** Built using four distinct agents connected in a linear pipeline via **LangGraph**.
+
+-----
+
+## ⚙️ Architecture
+
+The project uses LangGraph's `StateGraph` to define a fixed, sequential workflow, where data is passed between agents via a shared, custom `dataclass` state.
+
+| Agent | Function | Output |
+| :--- | :--- | :--- |
+| **`PR Fetcher`** | Parses the URL and fetches all changed files (diffs) from GitHub. | PR metadata and file list. |
+| **`Code Reviewer`** | Runs static checks and sends Python diffs to Gemini for deep analysis. | A list of structured code `findings`. |
+| **`Test Coverage`** | Analyzes diffs for new functions/classes without corresponding tests. | `coverage_findings` and generated test code. |
+| **`Doc Summarizer`** | Consolidates all previous results to generate a final, readable summary. | Final `pr_summary` string. |
+
+-----
+
+## 🚀 Setup and Run
+
+### 1\. Prerequisites
+
+  * Python 3.9+
+  * A **Google Gemini API Key** (required for LLM analysis).
+  * *Optional:* A **GitHub Personal Access Token** if you plan to review private repositories.
+
+### 2\. Installation
+
+1.  **Clone the repository and set up the environment:**
+
+    ```bash
+    git clone [YOUR-REPO-URL]
+    cd automated-pr-review-agent
+    python -m venv venv
+    source venv/bin/activate  # On Windows, use: .\venv\Scripts\activate
+    ```
+
+2.  **Install dependencies:**
+    The project relies on LangChain, LangGraph, the Gemini SDK, and Streamlit.
+
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+### 3\. Configuration
+
+Create a file named **`.env`** in the root directory and add your API keys:
+
+```env
+# Required for LangChain to connect to Gemini
+GOOGLE_API_KEY="YOUR_GEMINI_API_KEY_HERE"
+
+# Optional: Uncomment and replace if reviewing private PRs
+# GITHUB_TOKEN="YOUR_GITHUB_PERSONAL_ACCESS_TOKEN_HERE"
+```
+
+### 4\. Run the Application
+
+The interface is served via Streamlit.
+
+```bash
+streamlit run streamlit_app.py
+```
+
+This will automatically open the application in your web browser, where you can paste a GitHub PR URL to start the review.
