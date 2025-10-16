@@ -10,8 +10,8 @@ load_dotenv()
 # Initialize Google GenAI LLM
 # --------------------------
 llm = ChatGoogleGenerativeAI(
-    # api_key=os.getenv("GOOGLE_API_KEY"),
-    api_key=st.secrets("GOOGLE_API_KEY"),
+    # api_key=os.getenv["GOOGLE_API_KEY"],
+    api_key=st.secrets["GOOGLE_API_KEY"],
     model="gemini-2.0-flash",
     temperature=0
 )
